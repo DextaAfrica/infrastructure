@@ -108,37 +108,37 @@ echo -e "\n${BLUE}[Step 4/5]${NC} Seamlessly swapping application containers..."
 if [ "$TARGET_SERVICE" = "all" ]; then
     docker compose -f "$ROOT_DIR/docker-compose.yml" up -d --no-deps backend
     echo -e "Waiting for backend healthcheck and database migration..."
-    until docker compose -f "$ROOT_DIR/docker-compose.yml" ps backend --filter "status=running" | grep -q "healthy"; do
+    until grep -q "healthy" < <(docker compose -f "$ROOT_DIR/docker-compose.yml" ps backend --filter "status=running"); do
         sleep 2
     done
 
     docker compose -f "$ROOT_DIR/docker-compose.yml" up -d --no-deps frontend admin-portal
     echo -e "Waiting for web and admin portals to achieve healthy status..."
-    until docker compose -f "$ROOT_DIR/docker-compose.yml" ps frontend --filter "status=running" | grep -q "healthy"; do
+    until grep -q "healthy" < <(docker compose -f "$ROOT_DIR/docker-compose.yml" ps frontend --filter "status=running"); do
         sleep 2
     done
-    until docker compose -f "$ROOT_DIR/docker-compose.yml" ps admin-portal --filter "status=running" | grep -q "healthy"; do
+    until grep -q "healthy" < <(docker compose -f "$ROOT_DIR/docker-compose.yml" ps admin-portal --filter "status=running"); do
         sleep 2
     done
 
 elif [ "$TARGET_SERVICE" = "backend" ]; then
     docker compose -f "$ROOT_DIR/docker-compose.yml" up -d --no-deps backend
     echo -e "Waiting for backend healthcheck..."
-    until docker compose -f "$ROOT_DIR/docker-compose.yml" ps backend --filter "status=running" | grep -q "healthy"; do
+    until grep -q "healthy" < <(docker compose -f "$ROOT_DIR/docker-compose.yml" ps backend --filter "status=running"); do
         sleep 2
     done
 
 elif [ "$TARGET_SERVICE" = "admin-portal" ]; then
     docker compose -f "$ROOT_DIR/docker-compose.yml" up -d --no-deps admin-portal
     echo -e "Waiting for admin portal healthcheck..."
-    until docker compose -f "$ROOT_DIR/docker-compose.yml" ps admin-portal --filter "status=running" | grep -q "healthy"; do
+    until grep -q "healthy" < <(docker compose -f "$ROOT_DIR/docker-compose.yml" ps admin-portal --filter "status=running"); do
         sleep 2
     done
 
 elif [ "$TARGET_SERVICE" = "frontend" ]; then
     docker compose -f "$ROOT_DIR/docker-compose.yml" up -d --no-deps frontend
     echo -e "Waiting for frontend web healthcheck..."
-    until docker compose -f "$ROOT_DIR/docker-compose.yml" ps frontend --filter "status=running" | grep -q "healthy"; do
+    until grep -q "healthy" < <(docker compose -f "$ROOT_DIR/docker-compose.yml" ps frontend --filter "status=running"); do
         sleep 2
     done
 fi
