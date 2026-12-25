@@ -34,7 +34,7 @@ echo -e "${BLUE}==>${NC} Starting enterprise backup at $TIMESTAMP..."
 mkdir -p "$TEMP_DUMP_DIR"
 
 # 1. Backup PostgreSQL Core Database
-if docker compose -f "$ROOT_DIR/docker-compose.yml" ps --services --filter "status=running" | grep -q "postgres"; then
+if grep -q "postgres" < <(docker compose -f "$ROOT_DIR/docker-compose.yml" ps --services --filter "status=running"); then
     echo -e "${BLUE}==>${NC} Dumping local PostgreSQL database (${POSTGRES_DB:-dexta_prod})..."
     docker compose -f "$ROOT_DIR/docker-compose.yml" exec -T postgres \
       pg_dump -U "${POSTGRES_USER:-dexta}" "${POSTGRES_DB:-dexta_prod}" > "$TEMP_DUMP_DIR/postgres.sql"
@@ -44,7 +44,7 @@ fi
 
 # 2. Backup Admin Portal Database
 echo -e "${BLUE}==>${NC} Snapshotting Admin Portal database..."
-if docker compose -f "$ROOT_DIR/docker-compose.yml" ps --services | grep -q "admin-portal"; then
+if grep -q "admin-portal" < <(docker compose -f "$ROOT_DIR/docker-compose.yml" ps --services); then
     docker compose -f "$ROOT_DIR/docker-compose.yml" cp admin-portal:/app/prisma/admin_portal.db "$TEMP_DUMP_DIR/admin_portal.db" 2>/dev/null || true
 fi
 

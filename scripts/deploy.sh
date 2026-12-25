@@ -44,13 +44,13 @@ if [ -n "${DATABASE_URL:-}" ] && [[ "${DATABASE_URL:-}" != *"localhost"* ]] && [
 else
     docker compose -f "$ROOT_DIR/docker-compose.yml" up -d postgres redis
     echo -e "Waiting for PostgreSQL to achieve healthy status..."
-    until docker compose -f "$ROOT_DIR/docker-compose.yml" ps postgres --filter "status=running" | grep -q "healthy"; do
+    until grep -q "healthy" < <(docker compose -f "$ROOT_DIR/docker-compose.yml" ps postgres --filter "status=running"); do
         sleep 2
     done
 fi
 
 echo -e "Waiting for Redis to achieve healthy status..."
-until docker compose -f "$ROOT_DIR/docker-compose.yml" ps redis --filter "status=running" | grep -q "healthy"; do
+until grep -q "healthy" < <(docker compose -f "$ROOT_DIR/docker-compose.yml" ps redis --filter "status=running"); do
     sleep 2
 done
 echo -e "${GREEN}[OK]${NC} Persistence services are healthy and accepting connections."
@@ -60,13 +60,13 @@ echo -e "\n${BLUE}[Step 5/6]${NC} Launching application cluster and running migr
 docker compose -f "$ROOT_DIR/docker-compose.yml" up -d backend frontend admin-portal
 
 echo -e "Waiting for applications to achieve healthy status..."
-until docker compose -f "$ROOT_DIR/docker-compose.yml" ps backend --filter "status=running" | grep -q "healthy"; do
+until grep -q "healthy" < <(docker compose -f "$ROOT_DIR/docker-compose.yml" ps backend --filter "status=running"); do
     sleep 2
 done
-until docker compose -f "$ROOT_DIR/docker-compose.yml" ps frontend --filter "status=running" | grep -q "healthy"; do
+until grep -q "healthy" < <(docker compose -f "$ROOT_DIR/docker-compose.yml" ps frontend --filter "status=running"); do
     sleep 2
 done
-until docker compose -f "$ROOT_DIR/docker-compose.yml" ps admin-portal --filter "status=running" | grep -q "healthy"; do
+until grep -q "healthy" < <(docker compose -f "$ROOT_DIR/docker-compose.yml" ps admin-portal --filter "status=running"); do
     sleep 2
 done
 echo -e "${GREEN}[OK]${NC} Core Backend, Frontend Web, and Admin Portal are fully operational."
@@ -78,7 +78,7 @@ echo -e "\n${BLUE}[Step 6/6]${NC} Initializing Traefik Ingress Gateway, Maintena
 docker compose -f "$ROOT_DIR/docker-compose.yml" up -d traefik maintenance-page postfix
 
 echo -e "Waiting for Traefik Ingress to achieve healthy status..."
-until docker compose -f "$ROOT_DIR/docker-compose.yml" ps traefik --filter "status=running" | grep -q "healthy"; do
+until grep -q "healthy" < <(docker compose -f "$ROOT_DIR/docker-compose.yml" ps traefik --filter "status=running"); do
     sleep 2
 done
 
