@@ -79,9 +79,10 @@ http:
 
     # --------------------------------------------------------------------------
     # 4. Buffer & Max Upload Size for Media Assets (Admin Portal)
+    # Note: retryExpression is omitted so Traefik does not reset/retry
+    # non-idempotent HTTP/2 multipart upload streams.
     # --------------------------------------------------------------------------
     largeBodyBuffering:
       buffering:
         maxRequestBodyBytes: 52428800 # 50MB
-        memRequestBodyBytes: 2097152  # 2MB
-        retryExpression: "IsNetworkError() && Attempts() <= 2"
+        memRequestBodyBytes: 10485760 # 10MB
